@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "version": 2,
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index.js" },
+    { "source": "/uploads/(.*)", "destination": "/api/index.js" },
+    { "source": "/signatureForm", "destination": "/signatureForm.html" },
+    { "source": "/signatureForm.php", "destination": "/signatureForm.html" },
+    { "source": "/vehicles/signatureForm.php", "destination": "/signatureForm.html" },
+    { "source": "/report", "destination": "/report.html" },
+    { "source": "/reportPdf.php", "destination": "/report.html" },
+    { "source": "/vehicles/reportPdf.php", "destination": "/report.html" },
+    { "source": "/vehicles", "destination": "/index.html" },
+    { "source": "/vehicles/", "destination": "/index.html" }
+  ]
+}

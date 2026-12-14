@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>טופס החתמה דיגיטלי הנגב</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="shortcut icon" href="/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/ip.css?v=11">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    body {
+      background-color: #000000;
+      padding: 18px 12px 40px 12px;
+      margin: 0;
+    }
+    .sig-main {
+      max-width: 780px;
+      margin: 0 auto;
+      background-color: #ffffff;
+      border-radius: 12px;
+      padding: 24px 22px 34px 22px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+    }
+    .sig-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .sig-header img {
+      max-height: 110px;
+      max-width: 90%;
+    }
+    .b_box {
+      border: 1px solid #cccccc;
+      border-radius: 12px;
+      box-shadow: 2px 3px 3px 1px rgba(0, 0, 0, 0.1);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      background-color: #ffffff;
+    }
+    .b_box h3 {
+      margin: 0 0 14px 0;
+      font-size: 20px;
+      color: #111111;
+      text-align: center;
+    }
+    .sig-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px 20px;
+    }
+    .waiver-scroll {
+      max-height: 450px;
+      overflow-y: auto;
+      padding: 10px 14px;
+      border: 1px solid #e6e6e6;
+      border-radius: 8px;
+      background: #fafafa;
+      margin-bottom: 14px;
+    }
+    .id-upload-box {
+      border: 2px dashed #0e7490;
+      border-radius: 14px;
+      background: #f0f9ff;
+      padding: 24px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .id-cam-circle {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: #e0f2fe;
+      color: #0e7490;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .id-cam-circle svg {
+      width: 28px;
+      height: 28px;
+    }
+    .teal-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-width: 220px;
+      padding: 12px 24px;
+      background-color: #16698c;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .teal-btn:hover {
+      opacity: 0.9;
+    }
+    .subtle-link-btn {
+      background: transparent;
+      border: none;
+      color: #64748b;
+      font-size: 13.5px;
+      font-family: inherit;
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 2px 6px;
+    }
+    .subtle-link-btn:hover {
+      color: #0f172a;
+    }
+    .camera-live-box,
+    .id-preview-box {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+    .camera-live-box video,
+    .id-preview-box img {
+      max-width: 100%;
+      max-height: 250px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+    }
+    .id-ok-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ecfdf5;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .sig-pad-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    #canvas {
+      width: 300px;
+      height: 150px;
+      border: 2px solid #00595c;
+      border-radius: 5px;
+      background: #ffffff;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .sig-submit-wrap {
+      text-align: center;
+      margin-top: 24px;
+    }
+    #submitData {
+      background-color: #f6982e;
+      color: #ffffff;
+      padding: 18px 60px;
+      font-size: 20px;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 4px 12px rgba(246, 152, 46, 0.35);
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    #submitData:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 10px;
+      color: #bbb;
+      text-decoration: none;
+      font-size: 14px;
+    }
+    .back-link:hover {
+      color: #fff;
+    }
+    @media screen and (max-width: 560px) {
+      body { padding: 10px 6px 26px 6px; }
+      .sig-main { padding: 16px 12px 24px 12px; border-radius: 10px; }
+      .b_box { padding: 14px 12px; }
+      #canvas { width: 100%; max-width: 300px; }
+      #submitData { width: 100%; padding: 15px 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="backLinkWrap" style="max-width:780px;margin:0 auto;">
+    <a href="/" class="back-link">&larr; חזרה למערכת הניהול</a>
+  </div>
+  <script>
+    if (new URLSearchParams(window.location.search).get('public') === '1') {
+      document.getElementById('backLinkWrap').style.display = 'none';
+    }
+  </script>
+  <div class="sig-main">
+    <div class="sig-header">
+      <img id="sigBusinessLogo" src="/assets/logo_anegev.svg" alt="לוגו העסק">
+      <div id="sigBusinessTitle" style="font-size:20px;font-weight:700;color:#0f172a;margin-top:6px;"></div>
+    </div>
+
+    <form id="signatureForm">
+      <!-- Card 1: פרטים -->
+      <section class="b_box">
+        <h3>פרטים</h3>
+        <div class="sig-grid">
+          <div class="field-group">
+            <label class="field-label" for="tz">מספר זהות</label>
+            <input type="text" id="tz" class="input_area" inputmode="numeric" maxlength="15" required placeholder="הקלד ת.ז (9 ספרות)">
+            <div id="tzFeedback" class="field-msg"></div>
+            <label class="checkbox-row passport-toggle">
+              <input type="checkbox" id="isPassportCb">
+              <span>מספר דרכון</span>
+            </label>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="Fname">שם פרטי</label>
+            <input type="text" id="Fname" class="input_area" required placeholder="שם פרטי">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="Lname">שם משפחה</label>
+            <input type="text" id="Lname" class="input_area" required placeholder="שם משפחה">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="phone">טלפון</label>
+            <input type="tel" id="phone" class="input_area" inputmode="tel" maxlength="16" required placeholder="050-0000000">
+            <div id="phoneFeedback" class="field-msg"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Card 2: כתב שחרור מאחריות -->
+      <section class="b_box">
+        <div id="text" class="waiver-scroll">טוען כתב שחרור מאחריות...</div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="agreeWaiver" required>
+          <span><strong>קראתי ואני מאשר/ת את כל סעיפי כתב השחרור מאחריות</strong></span>
+        </label>
+      </section>
+
+      <!-- Card 3: צילום תעודת זהות -->
+      <section class="b_box">
+        <h3>צילום תעודת זהות</h3>
+        <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none;">
+        <input type="file" id="uploadImage" accept="image/*" style="display:none;">
+
+        <!-- State 1: Camera Default + Upload Option -->
+        <div id="idDefaultState" class="id-upload-box">
+          <div class="id-cam-circle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+              <circle cx="12" cy="13" r="4"/>
+            </svg>
+          </div>
+          <button type="button" id="startCamera" class="teal-btn">צלם תעודת זהות</button>
+          <label class="subtle-link-btn" for="uploadImage">או העלאת קובץ מהמכשיר</label>
+        </div>
+
+        <!-- State 2: Live Webcam (Desktop only when clicked) -->
+        <div id="idCameraState" class="camera-live-box">
+          <video id="cameraVideo" autoplay playsinline></video>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;">
+            <button type="button" id="capturePhoto" class="teal-btn" style="background:#16a34a;min-width:170px;">צלם תמונה</button>
+            <button type="button" id="cancelCameraBtn" class="subtle-link-btn">ביטול</button>
+          </div>
+        </div>
+
+        <!-- State 3: Preview after capture/upload -->
+        <div id="idPreviewState" class="id-preview-box">
+          <img id="idPhotoPreview" alt="תצוגה מקדימה של תעודת זהות">
+          <div class="id-ok-badge">✓ תעודת זהות נקלטה בהצלחה</div>
+          <button type="button" id="replacePhotoBtn" class="secondaryButton" style="padding:7px 20px;font-size:14px;margin:0;">החלף תמונה</button>
+        </div>
+      </section>
+
+      <!-- Card 4: חתימה -->
+      <section class="b_box">
+        <h3>חתימה</h3>
+        <div class="sig-pad-wrap">
+          <div style="font-size:15px;color:#444;">יש לחתום על המסך</div>
+          <canvas id="canvas" width="412" height="206"></canvas>
+          <button type="button" id="clearSignature" class="secondaryButton" style="padding:7px 20px;font-size:14px;">נקה חתימה</button>
+        </div>
+      </section>
+
+      <!-- Card 5: פרטי כלים בהזמנה -->
+      <section class="b_box">
+        <h3>פרטי כלים בהזמנה</h3>
+        <datalist id="sigVehiclesDatalist"></datalist>
+        <div class="sig-grid">
+          <div class="field-group">
+            <label class="field-label" for="amount">כמות כלים</label>
+            <input type="number" id="amount" class="input_area" min="0" max="20" value="1">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="paid">סך שולם (₪)</label>
+            <input type="number" id="paid" class="input_area" min="0" step="any" value="0">
+          </div>
+          <div class="field-group" style="grid-column: 1 / -1;">
+            <label class="field-label" for="remarks">הערות הזמנה</label>
+            <input type="text" id="remarks" class="input_area" placeholder="הערות כלליות להזמנה">
+          </div>
+        </div>
+        <div id="numVehicleContainer"></div>
+      </section>
+
+      <div class="sig-submit-wrap">
+        <button type="submit" id="submitData">שלח טופס</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="/js/locale-he.js?v=15"></script>
+  <script src="/js/signatureForm.js?v=8"></script>
+</body>
+</html>

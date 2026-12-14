@@ -1,0 +1,44 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "hanegev-vehicles",
+  "account_id": "e5cc636d4b80af3bf6efa0117d53421b",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-13",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": [
+      "/",
+      "/favicon.ico",
+      "/api/*",
+      "/uploads/*",
+      "/signatureForm",
+      "/signatureForm.php",
+      "/vehicles/signatureForm.php",
+      "/report",
+      "/reportPdf.php",
+      "/vehicles/reportPdf.php",
+      "/vehicles",
+      "/vehicles/"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "hanegev-vehicles-db",
+      "database_id": "389f8ff9-19ac-4268-b876-15275514484a"
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true
+    },
+    "traces": {
+      "enabled": true
+    }
+  }
+}

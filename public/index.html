@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>כלי רכב הנגב</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="shortcut icon" href="/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Rubik:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ag-grid-community@32.3.3/styles/ag-grid.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ag-grid-community@32.3.3/styles/ag-theme-alpine.css">
+  <link rel="stylesheet" href="/css/ip.css?v=23">
+  <script src="https://cdn.jsdelivr.net/npm/ag-grid-community@32.3.3/dist/ag-grid-community.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+  <!-- LOGIN VIEW -->
+  <div id="loginScreen" class="login-page" style="display: none;">
+    <img id="loginLogoImg" src="/assets/logo_anegev.svg" alt="לוגו העסק" class="login-logo">
+    <h1 class="login-heading" id="loginHeading">כניסה למערכת</h1>
+    <div class="login_form" style="display:flex;flex-direction:column;gap:14px;">
+      <a href="/api/auth/google/start" id="googleLoginBtn" class="google-login-btn" style="display:none;">
+        <svg viewBox="0 0 24 24" width="22" height="22">
+          <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.55-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.9l-3.87-3a7.17 7.17 0 0 1-10.67-3.77H1.4v3.1A12 12 0 0 0 12 24z"/>
+          <path fill="#FBBC05" d="M5.39 14.33A7.22 7.22 0 0 1 5.01 12c0-.81.14-1.6.38-2.33v-3.1H1.4A12 12 0 0 0 0 12c0 1.94.46 3.77 1.4 5.43l3.99-3.1z"/>
+          <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0 7.31 0 3.25 2.69 1.4 6.57l3.99 3.1A7.16 7.16 0 0 1 12 4.75z"/>
+        </svg>
+        <span>התחבר באמצעות חשבון Google</span>
+      </a>
+      <form id="loginForm" autocomplete="on" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="field-group">
+          <label class="field-label" for="loginUsername">שם משתמש</label>
+          <input type="text" id="loginUsername" class="input_area" placeholder="הקלד שם משתמש" required autocomplete="username">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="loginPassword">סיסמה</label>
+          <input type="password" id="loginPassword" class="input_area" placeholder="הקלד סיסמה" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="login-submit" id="loginSubmitBtn">כניסה למערכת</button>
+      </form>
+      <div id="loginError" class="login-error"></div>
+    </div>
+  </div>
+
+  <!-- PENDING GOOGLE USER VERIFICATION SCREEN (JOIN CODE OR ADMIN APPROVAL) -->
+  <div id="pendingScreen" class="login-page" style="display: none;">
+    <div class="pending-card">
+      <div class="pending-user-head">
+        <img id="pendingAvatar" class="pending-avatar" alt="">
+        <div>
+          <div id="pendingName" style="font-size:18px;font-weight:700;color:#0f172a;"></div>
+          <div id="pendingEmail" style="font-size:13.5px;color:#64748b;" dir="ltr"></div>
+        </div>
+      </div>
+      <h2 style="margin:8px 0 6px 0;font-size:20px;color:#0f172a;">אימות הצטרפות למערכת</h2>
+      <p style="margin:0 0 16px 0;font-size:14px;color:#475569;line-height:1.6;">
+        חשבון ה-Google שלך אומת בהצלחה. כדי להיכנס למערכת בהרשאת עובד, בחר/י אחת משתי האפשרויות:
+      </p>
+
+      <div class="pending-option-box">
+        <div style="font-weight:700;font-size:15px;margin-bottom:8px;">אפשרות 1: כניסה מיידית עם סיסמת הצטרפות</div>
+        <form id="joinCodeForm" style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input type="password" id="joinCodeInput" class="input_area" style="flex:1;min-width:160px;" placeholder="הקלד את סיסמת ההצטרפות מהמנהל" required>
+          <button type="submit" class="actionsButton" style="margin:0;padding:9px 18px;font-size:14.5px;">אמת והיכנס</button>
+        </form>
+        <div id="joinCodeError" class="login-error" style="text-align:right;margin-top:6px;"></div>
+      </div>
+
+      <div class="pending-divider"><span>או</span></div>
+
+      <div class="pending-option-box">
+        <div style="font-weight:700;font-size:15px;margin-bottom:6px;">אפשרות 2: המתנה לאישור מנהל</div>
+        <div id="pendingApprovalStatus" style="font-size:13.5px;color:#475569;margin-bottom:10px;">
+          שלח בקשה והמנהל יאשר אותך ישירות מתוך רשימת המשתמשים.
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="btnRequestApproval" class="menuButton" style="margin:0;">בקש אישור ממנהל</button>
+          <button type="button" id="btnCheckApproved" class="secondaryButton" style="margin:0;padding:8px 14px;font-size:13.5px;">בדוק אם אושרתי</button>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;text-align:center;">
+        <button type="button" id="pendingLogoutBtn" class="cell-link-btn" style="color:#64748b;">התנתק / החלף חשבון Google</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTHENTICATED PORTAL SHELL -->
+  <div id="portalShell" style="display: none;">
+    <header class="top">
+      <div class="top-right-group">
+        <button type="button" class="openMenu" id="openMenuBtn" aria-label="פתח תפריט">
+          <span class="material-icons" style="font-size: 26px;">menu</span>
+        </button>
+        <div class="top-title-stack">
+          <h1 class="topTitle" id="topTitle">דף הבית</h1>
+          <div class="top-subtitle-row">
+            <span id="topGreeting">שלום • ברוך הבא למערכת</span>
+            <span class="top-date-pill" id="topDatePill"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-left-group">
+        <div class="top-search-box">
+          <span id="topSearchIcon"></span>
+          <input type="search" id="globalSearchInput" class="top-search-input" placeholder="חיפוש...">
+        </div>
+        <button type="button" class="top-bell-btn" id="topBellBtn" title="סטטוס והתראות">
+          <span id="topBellIcon"></span>
+          <span class="top-bell-dot" id="topBellDot"></span>
+        </button>
+        <button type="button" class="logautButton" id="logoutBtn">
+          <span id="logoutIconSlot"></span>
+          <span>התנתקות</span>
+        </button>
+      </div>
+    </header>
+
+    <aside class="sidebar" id="sidebar">
+      <button type="button" class="closeMenu" id="closeMenuBtn" aria-label="סגור תפריט">&times;</button>
+      <div class="sidebar-header-row">
+        <a href="#home" class="sidebar-brand" id="sidebarBrand">
+          <div class="sidebar-brand-icon" id="sidebarBrandIcon"></div>
+          <div class="sidebar-brand-text">
+            <span class="sidebar-brand-title" id="sidebarBrandTitle">כלי רכב הנגב</span>
+            <span class="sidebar-brand-sub" id="sidebarBrandSub">מערכת ניהול צי</span>
+          </div>
+        </a>
+        <button type="button" class="sidebar-toggle-btn" id="sidebarToggleBtn" aria-label="סגור / פתח תפריט" title="כווץ תפריט">
+          <span class="material-icons" style="font-size: 22px;">menu</span>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebarNav"></nav>
+
+      <div class="logautBottom">
+        <button type="button" class="sidebarButton" id="logoutBtnMobile">
+          <span id="logoutIconMobileSlot"></span>
+          <span>התנתקות</span>
+        </button>
+      </div>
+
+      <div class="sidebar-footer" id="sidebarFooter">
+        <div class="sidebar-user-info">
+          <div class="sidebar-avatar" id="sidebarUserAvatar">מ</div>
+          <div style="min-width:0;">
+            <div class="sidebar-user-name" id="sidebarUserName">מנהל הנגב</div>
+            <div class="sidebar-user-role" id="sidebarUserRole">מנהל מערכת</div>
+          </div>
+        </div>
+        <button type="button" class="sidebar-gear-btn" id="sidebarSettingsBtn" title="הגדרות מנהל">
+          <span id="sidebarGearIcon"></span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main" id="mainContent"></main>
+  </div>
+
+  <!-- UNIVERSAL MODAL CONTAINER -->
+  <div id="appModal" class="modal" role="dialog" aria-modal="true">
+    <div id="appModalContent" class="modal-content">
+      <button type="button" class="modal-close" id="modalCloseBtn" aria-label="סגור">&times;</button>
+      <h2 id="modalTitle" class="modal-title"></h2>
+      <hr class="modal-hr">
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- TOAST SNACKBARS -->
+  <div id="snackbar"></div>
+  <div id="snackbarError"></div>
+
+  <script src="/js/locale-he.js?v=16"></script>
+  <script src="/js/app.js?v=28"></script>
+</body>
+</html>

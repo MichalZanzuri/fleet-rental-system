@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>טופס חתום | כלי רכב הנגב</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="shortcut icon" href="/favicon.ico">
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      background: #eaecef;
+      font-family: 'Rubik', Arial, sans-serif;
+      color: #111;
+    }
+    .print-bar {
+      max-width: 820px;
+      margin: 0 auto 14px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn {
+      padding: 10px 22px;
+      border: none;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-green { background: #00b300; color: #fff; }
+    .btn-gray { background: #666; color: #fff; }
+    .sheet {
+      max-width: 820px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 34px 38px;
+      border-radius: 8px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+    }
+    .doc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #00b300;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+    }
+    .doc-header img { height: 74px; }
+    .doc-meta { text-align: left; font-size: 14px; color: #444; line-height: 1.6; }
+    h1 { font-size: 24px; margin: 0 0 14px 0; text-align: center; }
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px 20px;
+      padding: 14px 16px;
+      background: #f8f9fa;
+      border: 1px solid #dfe3e8;
+      border-radius: 6px;
+      margin-bottom: 18px;
+      font-size: 15px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid #d5dbe1;
+      padding: 8px 10px;
+      text-align: right;
+    }
+    th { background: #f2f5f8; font-weight: 600; }
+    .waiver-box {
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      padding: 14px 18px;
+      margin-bottom: 22px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .sig-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 20px;
+      align-items: flex-end;
+      border-top: 1px solid #ddd;
+      padding-top: 16px;
+    }
+    .sig-box {
+      text-align: center;
+    }
+    .sig-box img {
+      max-width: 280px;
+      max-height: 130px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      padding: 4px;
+      background: #fff;
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .print-bar { display: none; }
+      .sheet { box-shadow: none; padding: 12px; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="print-bar">
+    <button type="button" class="btn btn-green" onclick="window.print()">הדפסה / שמירה כ-PDF</button>
+    <button type="button" class="btn btn-gray" onclick="window.close()">סגור חלון</button>
+  </div>
+  <div class="sheet" id="reportSheet">טוען טופס חתום...</div>
+
+  <script src="/js/locale-he.js?v=15"></script>
+  <script>
+    (async function () {
+      const sheet = document.getElementById('reportSheet');
+      const params = new URLSearchParams(window.location.search);
+      const orderId = params.get('orderId');
+      const clientId = params.get('clientId');
+      const q = orderId ? `orderId=${encodeURIComponent(orderId)}` : `clientId=${encodeURIComponent(clientId || '')}`;
+      try {
+        const data = await apiFetch('/api/report-data?' + q);
+        const { client, order, items, waiverHtml, branding } = data;
+        const bizName = branding?.businessName || 'כלי רכב הנגב';
+        const bizLogo = branding?.logoUrl || '/assets/logo_anegev.svg';
+        document.title = `טופס חתום | ${bizName}`;
+        applyBrandingFavicon(bizLogo);
+        const sigFile = order?.signature_file || client.signature_file || '';
+        const idFile = order?.id_photo_file || client.id_photo_file || '';
+
+        const itemsHtml = items && items.length
+          ? `
+            <h3 style="margin:0 0 8px 0;">כלי רכב בהזמנה</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>מספר כלי</th>
+                  <th>שם כלי</th>
+                  <th>סוג</th>
+                  <th>סוג השכרה</th>
+                  <th>תאריך לקיחה</th>
+                  <th>תאריך החזרה</th>
+                  <th>הערות</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${items.map((it) => `
+                  <tr>
+                    <td>${escapeHtml(it.vehicle_num)}</td>
+                    <td>${escapeHtml(it.vehicle_name)}</td>
+                    <td>${escapeHtml(it.vehicle_type)}</td>
+                    <td>${escapeHtml(it.rental_type)}</td>
+                    <td>${escapeHtml(it.date_start)}</td>
+                    <td>${escapeHtml(it.date_end || 'טרם הוחזר')}</td>
+                    <td>${escapeHtml(it.remarks || '')}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          `
+          : '';
+
+        sheet.innerHTML = `
+          <div class="doc-header">
+            <div style="display:flex;align-items:center;gap:14px;">
+              <img src="${escapeHtml(bizLogo)}" alt="${escapeHtml(bizName)}" style="max-height:74px;max-width:180px;object-fit:contain;">
+              <div style="font-size:20px;font-weight:700;color:#0f172a;">${escapeHtml(bizName)}</div>
+            </div>
+            <div class="doc-meta">
+              ${order ? `<div><strong>מספר הזמנה:</strong> #${order.id}</div>` : ''}
+              <div><strong>תאריך:</strong> ${escapeHtml(order?.date || client.signed_at || new Date().toLocaleString('he-IL'))}</div>
+              <div><strong>סטטוס חתימה:</strong> ${client.signed ? 'חתום ✓' : 'טרם נחתם'}</div>
+            </div>
+          </div>
+          <h1>טופס החתמה והשכרת כלי רכב</h1>
+          <div class="info-grid">
+            <div><strong>שם מלא:</strong> ${escapeHtml(client.name)} ${escapeHtml(client.family)}</div>
+            <div><strong>תעודת זהות:</strong> ${escapeHtml(client.tz || '-')}</div>
+            <div><strong>טלפון:</strong> ${escapeHtml(client.phone || '-')}</div>
+            <div><strong>סך שולם:</strong> ${order ? '₪' + escapeHtml(order.paid) : '-'}</div>
+            ${order?.remarks ? `<div style="grid-column:1/-1;"><strong>הערות הזמנה:</strong> ${escapeHtml(order.remarks)}</div>` : ''}
+          </div>
+          ${itemsHtml}
+          <div class="waiver-box">${waiverHtml || ''}</div>
+          <div class="sig-footer">
+            <div class="sig-box">
+              <div style="font-weight:600;margin-bottom:6px;">חתימת הלקוח</div>
+              ${sigFile
+                ? `<img src="${escapeHtml(sigFile)}" alt="חתימת לקוח">`
+                : `<div style="padding:26px 40px;border:1px dashed #bbb;border-radius:6px;color:#777;">${client.signed ? 'אושר במערכת' : 'ללא חתימה דיגיטלית'}</div>`}
+            </div>
+            ${idFile ? `
+              <div class="sig-box">
+                <div style="font-weight:600;margin-bottom:6px;">צילום תעודת זהות</div>
+                <img src="${escapeHtml(idFile)}" alt="תעודת זהות">
+              </div>
+            ` : ''}
+          </div>
+        `;
+      } catch (err) {
+        sheet.innerHTML = `<p style="color:#c0392b;text-align:center;">${escapeHtml(err.message)}</p>`;
+      }
+    })();
+  </script>
+</body>
+</html>

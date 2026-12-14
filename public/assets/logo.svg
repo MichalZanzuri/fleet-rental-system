@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 110" width="520" height="110" role="img" aria-label="ARAZIM">
+  <!-- Geometric multi-line A matching login screen -->
+  <g fill="none" stroke="#000000" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M22 96 L56 16 L90 96"/>
+    <path d="M36 96 L56 47 L76 96"/>
+    <path d="M49 96 L56 76 L63 96"/>
+  </g>
+  <!-- R -->
+  <path d="M118 96 V18 H155 C175 18 186 29 186 46 C186 63 175 73 155 73 H118 M153 73 L184 96" fill="none" stroke="#000000" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- A -->
+  <path d="M206 96 L242 18 L278 96 M219 70 H265" fill="none" stroke="#000000" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Z -->
+  <path d="M298 18 H366 L298 96 H366" fill="none" stroke="#000000" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- I -->
+  <path d="M394 18 V96" fill="none" stroke="#000000" stroke-width="6.5" stroke-linecap="round"/>
+  <!-- M -->
+  <path d="M424 96 V18 L462 64 L500 18 V96" fill="none" stroke="#000000" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

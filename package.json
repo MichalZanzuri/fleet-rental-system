@@ -1,0 +1,19 @@
+{
+  "name": "hanegev-vehicles",
+  "version": "1.0.0",
+  "description": "כלי רכב הנגב - מערכת ניהול צי כלי רכב, הזמנות והחתמה דיגיטלית",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "cf": "^0.15.0",
+    "wrangler": "^4.173.1"
+  }
+}

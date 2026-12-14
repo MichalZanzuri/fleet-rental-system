@@ -1,0 +1,112 @@
+-- כלי רכב הנגב — Supabase PostgreSQL Schema
+-- Note: The backend also creates all tables, indexes, RLS, and default seed users automatically on first request.
+
+CREATE TABLE IF NOT EXISTS users (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  display_name TEXT NOT NULL,
+  username TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  logo TEXT NOT NULL DEFAULT 'logo_anegev.png',
+  is_admin INTEGER NOT NULL DEFAULT 0,
+  active INTEGER NOT NULL DEFAULT 1,
+  all_pages INTEGER NOT NULL DEFAULT 1,
+  allowed_pages TEXT NOT NULL DEFAULT '[]',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+  token TEXT PRIMARY KEY,
+  user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS vehicle_types (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE IF NOT EXISTS vehicles (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  num TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL DEFAULT 'הנגב',
+  type TEXT NOT NULL DEFAULT '',
+  available INTEGER NOT NULL DEFAULT 1,
+  limited INTEGER NOT NULL DEFAULT 1,
+  status TEXT NOT NULL DEFAULT 'פעיל',
+  hour1_price DOUBLE PRECISION DEFAULT NULL,
+  hour_price DOUBLE PRECISION DEFAULT NULL,
+  day_price DOUBLE PRECISION DEFAULT NULL,
+  remarks TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS clients (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  name TEXT NOT NULL DEFAULT '',
+  family TEXT NOT NULL DEFAULT '',
+  tz TEXT NOT NULL DEFAULT '',
+  phone TEXT NOT NULL DEFAULT '',
+  signed INTEGER NOT NULL DEFAULT 0,
+  signature_file TEXT NOT NULL DEFAULT '',
+  id_photo_file TEXT NOT NULL DEFAULT '',
+  signed_at TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS orders (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  id_client BIGINT NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+  sum DOUBLE PRECISION NOT NULL DEFAULT 0,
+  paid DOUBLE PRECISION NOT NULL DEFAULT 0,
+  remarks TEXT NOT NULL DEFAULT '',
+  date TEXT NOT NULL DEFAULT '',
+  closed INTEGER NOT NULL DEFAULT 0,
+  closed_at TEXT NOT NULL DEFAULT '',
+  order_type TEXT NOT NULL DEFAULT 'שעתי',
+  signature_file TEXT NOT NULL DEFAULT '',
+  id_photo_file TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS order_items (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  order_id BIGINT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+  vehicle_id BIGINT REFERENCES vehicles(id) ON DELETE SET NULL,
+  vehicle_num TEXT NOT NULL,
+  vehicle_name TEXT NOT NULL DEFAULT '',
+  vehicle_type TEXT NOT NULL DEFAULT '',
+  rental_type TEXT NOT NULL DEFAULT 'שעתי',
+  date_start TEXT NOT NULL DEFAULT '',
+  date_end TEXT NOT NULL DEFAULT '',
+  returned INTEGER NOT NULL DEFAULT 0,
+  paid INTEGER NOT NULL DEFAULT 0,
+  paid_amount DOUBLE PRECISION NOT NULL DEFAULT 0,
+  remarks TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS media_files (
+  id TEXT PRIMARY KEY,
+  mime TEXT NOT NULL,
+  data_base64 TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions(user_id);
+CREATE INDEX IF NOT EXISTS idx_vehicles_status_avail ON vehicles(status, available);
+CREATE INDEX IF NOT EXISTS idx_clients_tz ON clients(tz);
+CREATE INDEX IF NOT EXISTS idx_orders_client_id ON orders(id_client);
+CREATE INDEX IF NOT EXISTS idx_orders_closed_id ON orders(closed, id DESC);
+CREATE INDEX IF NOT EXISTS idx_order_items_order_id ON order_items(order_id);
+CREATE INDEX IF NOT EXISTS idx_order_items_vehicle_open ON order_items(vehicle_id, returned);
+
+ALTER TABLE users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE sessions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE vehicle_types ENABLE ROW LEVEL SECURITY;
+ALTER TABLE vehicles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE clients ENABLE ROW LEVEL SECURITY;
+ALTER TABLE orders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE order_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE settings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE media_files ENABLE ROW LEVEL SECURITY;
